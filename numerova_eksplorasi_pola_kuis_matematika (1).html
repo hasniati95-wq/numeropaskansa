@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUMEROVA — Laboratorium Pola & Kuis Matematika Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk Ikon Edukatif -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        nova: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        violeta: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                        }
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'fade-up': 'fadeUp 0.4s ease-out forwards',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.5)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Pola latar belakang titik halus */
+        .bg-dot-pattern {
+            background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+        }
+
+        /* Transisi tab halus */
+        .tab-panel {
+            display: none;
+            animation: fadeUp 0.35s ease-out forwards;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Styling range slider modern */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #e0e7ff;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-nova-200 selection:text-nova-900">
+
+    <!-- Notifikasi Toast Pengganti Alert -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HEADER / NAVBAR UTAMA -->
+    <header class="bg-gradient-to-r from-nova-700 via-nova-600 to-violeta-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-shapes text-2xl text-amber-300 animate-float"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-extrabold tracking-tight">NUMEROVA</h1>
+                        <span class="text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">SMP Edition</span>
+                    </div>
+                    <p class="text-xs text-nova-100 font-medium">Eksplorasi Pola Bilangan & Logika Matematika</p>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Utama -->
+            <nav class="flex bg-nova-900/40 backdrop-blur-sm p-1.5 rounded-2xl border border-white/15 w-full sm:w-auto" role="tablist">
+                <button id="btn-tab-lab" onclick="switchTab('lab')" role="tab" aria-selected="true"
+                    class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 bg-white text-nova-700 shadow-md">
+                    <i class="fa-solid fa-flask"></i>
+                    <span>Laboratorium Pola</span>
+                </button>
+                <button id="btn-tab-quiz" onclick="switchTab('quiz')" role="tab" aria-selected="false"
+                    class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 text-nova-100 hover:text-white hover:bg-white/10">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>Kuis NUMEROVA</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- =====================================================================
+             FITUR 1: LABORATORIUM POLA
+             ===================================================================== -->
+        <section id="panel-lab" class="tab-panel active space-y-6">
+            
+            <!-- Banner Pengantar Singkat -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-nova-100 text-nova-600 flex items-center justify-center shrink-0 text-xl">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">Laboratorium Pola Bilangan</h2>
+                        <p class="text-sm text-slate-600 mt-0.5">Pilih jenis barisan bilangan, ubah parameternya, dan amati bagaimana susunan noktah/blok terbentuk secara visual!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end md:self-center">
+                    <button onclick="resetLab()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Default
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Layout: Kontrol Kiri & Visualisasi Kanan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- KOLOM KIRI: KONTROL & KALKULATOR SUKU KE-N (5 Kolom di Desktop) -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Kartu 1: Pemilihan Jenis Pola & Parameter -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-nova-600 text-white text-xs flex items-center justify-center font-extrabold">1</span>
+                                Konfigurasi Pola
+                            </h3>
+                            <span id="badge-pattern-category" class="text-xs font-bold px-2.5 py-1 rounded-full bg-nova-50 text-nova-700 border border-nova-200">
+                                Barisan Linear
+                            </span>
+                        </div>
+
+                        <!-- Pilihan Tombol Jenis Pola -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5" id="pattern-selector">
+                            <button onclick="selectPattern('arithmetic')" data-pattern="arithmetic"
+                                class="pattern-btn active text-left p-3 rounded-2xl border-2 border-nova-600 bg-nova-50/70 transition-all">
+                                <div class="font-bold text-sm text-nova-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-arrow-trend-up text-nova-600"></i> Aritmetika
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Selisih tetap (+b)</div>
+                            </button>
+
+                            <button onclick="selectPattern('geometric')" data-pattern="geometric"
+                                class="pattern-btn text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-nova-300 bg-white transition-all">
+                                <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-chart-line text-violeta-600"></i> Geometri
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Pengali tetap (×r)</div>
+                            </button>
+
+                            <button onclick="selectPattern('square')" data-pattern="square"
+                                class="pattern-btn text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-nova-300 bg-white transition-all">
+                                <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-square text-emerald-600"></i> Persegi
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Kuadrat (n²)</div>
+                            </button>
+
+                            <button onclick="selectPattern('triangle')" data-pattern="triangle"
+                                class="pattern-btn text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-nova-300 bg-white transition-all">
+                                <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-play -rotate-90 text-amber-500"></i> Segitiga
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Tangga ½n(n+1)</div>
+                            </button>
+
+                            <button onclick="selectPattern('fibonacci')" data-pattern="fibonacci"
+                                class="pattern-btn col-span-2 sm:col-span-1 lg:col-span-2 text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-nova-300 bg-white transition-all">
+                                <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-hurricane text-rose-500"></i> Fibonacci
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Jumlah 2 suku sebelumnya</div>
+                            </button>
+                        </div>
+
+                        <!-- Kontrol Parameter Dinamis -->
+                        <div id="dynamic-controls" class="space-y-4 pt-2 border-t border-slate-100">
+                            <!-- Kontrol Suku Awal (a) -->
+                            <div id="control-a">
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="input-a" class="text-slate-700">Suku Pertama (<span class="font-mono text-nova-600">a</span> atau <span class="font-mono text-nova-600">U₁</span>)</label>
+                                    <span id="val-a" class="font-mono font-bold text-nova-700 bg-nova-100 px-2.5 py-0.5 rounded-lg">2</span>
+                                </div>
+                                <input type="range" id="input-a" min="1" max="15" value="2" oninput="updateLab()" class="w-full">
+                            </div>
+
+                            <!-- Kontrol Beda (b) untuk Aritmetika -->
+                            <div id="control-b">
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="input-b" class="text-slate-700">Beda / Selisih (<span class="font-mono text-nova-600">b</span>)</label>
+                                    <span id="val-b" class="font-mono font-bold text-nova-700 bg-nova-100 px-2.5 py-0.5 rounded-lg">+3</span>
+                                </div>
+                                <input type="range" id="input-b" min="-5" max="10" value="3" oninput="updateLab()" class="w-full">
+                            </div>
+
+                            <!-- Kontrol Rasio (r) untuk Geometri -->
+                            <div id="control-r" class="hidden">
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="input-r" class="text-slate-700">Rasio / Pengali (<span class="font-mono text-violeta-600">r</span>)</label>
+                                    <span id="val-r" class="font-mono font-bold text-violeta-700 bg-violeta-100 px-2.5 py-0.5 rounded-lg">×2</span>
+                                </div>
+                                <input type="range" id="input-r" min="2" max="4" value="2" oninput="updateLab()" class="w-full">
+                            </div>
+
+                            <!-- Kontrol Suku Kedua (U2) untuk Fibonacci -->
+                            <div id="control-f2" class="hidden">
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="input-f2" class="text-slate-700">Suku Kedua (<span class="font-mono text-rose-600">U₂</span>)</label>
+                                    <span id="val-f2" class="font-mono font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-lg">1</span>
+                                </div>
+                                <input type="range" id="input-f2" min="1" max="10" value="1" oninput="updateLab()" class="w-full">
+                            </div>
+
+                            <!-- Info Pola Konfigurasi Khusus (Persegi / Segitiga) -->
+                            <div id="control-figurate-info" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900">
+                                <i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i>
+                                <span id="figurate-info-text">Pola ini dibentuk berdasarkan susunan geometris dari n = 1, 2, 3, ...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 2: Kalkulator Suku ke-n & Langkah Penyelesaian -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-violeta-600 text-white text-xs flex items-center justify-center font-extrabold">2</span>
+                                Cari Suku ke-n (<span class="font-mono text-violeta-600">Uₙ</span>)
+                            </h3>
+                        </div>
+
+                        <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <label for="input-target-n" class="text-sm font-bold text-slate-700 whitespace-nowrap">Hitung suku ke-</label>
+                            <input type="number" id="input-target-n" min="1" max="50" value="7" oninput="updateTargetN()"
+                                class="w-20 px-3 py-2 rounded-xl border-2 border-nova-300 focus:border-nova-600 focus:outline-none font-mono font-bold text-center text-lg text-nova-800 bg-white">
+                            <div class="flex gap-1 ml-auto">
+                                <button onclick="changeTargetN(-1)" class="w-9 h-9 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700 transition">-</button>
+                                <button onclick="changeTargetN(1)" class="w-9 h-9 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700 transition">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Rumus & Langkah Penyelesaian -->
+                        <div class="bg-gradient-to-br from-nova-900 to-violeta-900 text-white rounded-2xl p-5 shadow-md space-y-3">
+                            <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+                                <span class="text-xs uppercase tracking-wider text-nova-200 font-bold">Rumus Umum</span>
+                                <span id="formula-display" class="font-mono text-sm sm:text-base font-bold text-amber-300 bg-white/10 px-3 py-1 rounded-lg">
+                                    Uₙ = a + (n - 1)b
+                                </span>
+                            </div>
+
+                            <div class="space-y-1.5 text-sm">
+                                <div class="text-xs text-nova-200 font-semibold">Langkah Penyelesaian:</div>
+                                <div id="step-by-step-display" class="font-mono text-xs sm:text-sm bg-black/25 p-3 rounded-xl leading-relaxed text-slate-100">
+                                    <!-- Diisi via JS -->
+                                </div>
+                            </div>
+
+                            <div class="pt-1 flex items-center justify-between">
+                                <span class="text-sm font-semibold text-nova-200">Hasil Akhir:</span>
+                                <div id="target-result-badge" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-300">
+                                    U₇ = 20
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- KOLOM KANAN: PANGGUNG VISUALISASI INTERAKTIF (7 Kolom di Desktop) -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- Panggung Visualisasi Noktah / Blok Bangun -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between min-h-[460px]">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                                        <i class="fa-solid fa-cubes text-nova-600"></i>
+                                        Visualisasi Susunan Pola
+                                    </h3>
+                                    <p id="pattern-description" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                                        Setiap suku bertambah secara konstan sebanyak beda (b).
+                                    </p>
+                                </div>
+
+                                <!-- Kontrol Jumlah Suku yang Ditampilkan di Layar -->
+                                <div class="flex items-center gap-2 bg-nova-50 px-3 py-1.5 rounded-2xl border border-nova-100">
+                                    <span class="text-xs font-bold text-nova-800">Tampilkan:</span>
+                                    <select id="select-display-terms" onchange="updateLab()" class="bg-white text-nova-700 font-bold text-xs rounded-lg px-2 py-1 border border-nova-200 focus:outline-none">
+                                        <option value="4">4 Suku</option>
+                                        <option value="5" selected>5 Suku</option>
+                                        <option value="6">6 Suku</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Barisan Angka Cepat (Sequence Strip) -->
+                            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 mb-5 overflow-x-auto">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Barisan Bilangan Terbentuk:</div>
+                                <div id="sequence-strip" class="flex items-center gap-2 min-w-max">
+                                    <!-- Diisi via JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Area Kanvas Noktah/Blok Interaktif -->
+                        <div id="visual-stage" class="bg-dot-pattern rounded-2xl border-2 border-dashed border-nova-200 p-4 sm:p-6 flex-grow flex items-end justify-around gap-3 sm:gap-5 overflow-x-auto min-h-[270px]">
+                            <!-- Kartu-kartu suku visual dirender di sini -->
+                        </div>
+
+                        <!-- Legenda Visualisasi -->
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <div class="flex items-center gap-4">
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-nova-500 inline-block"></span> Suku Awal / Dasar
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Penambahan Baru
+                                </span>
+                            </div>
+                            <span class="italic text-slate-400">*Klik pada kolom suku untuk menyorot nilainya</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             FITUR 2: KUIS NUMEROVA
+             ===================================================================== -->
+        <section id="panel-quiz" class="tab-panel">
+            
+            <!-- LAYAR 1: LOBI PEMILIHAN TINGKAT KESULITAN -->
+            <div id="quiz-lobby" class="max-w-4xl mx-auto space-y-6">
+                <div class="bg-gradient-to-br from-nova-600 via-nova-700 to-violeta-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="inline-block bg-white/20 backdrop-blur-sm text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                            <i class="fa-solid fa-bolt text-amber-300 mr-1"></i> Tantangan Logika & Pola
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Siap Menguji Ketajaman Polamu?</h2>
+                        <p class="text-nova-100 text-sm sm:text-base mt-2 leading-relaxed">
+                            Jawab 5 soal pilihan ganda interaktif seputar barisan aritmetika, geometri, pola figuratif, dan deret logika. Dapatkan pembahasan lengkap di setiap soal!
+                        </p>
+                    </div>
+                    <!-- Dekorasi Geometri Latar -->
+                    <i class="fa-solid fa-shapes text-9xl text-white/10 absolute -right-6 -bottom-6 rotate-12 pointer-events-none"></i>
+                </div>
+
+                <!-- Pilihan Tingkat Kesulitan -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Mudah -->
+                    <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-emerald-400 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-seedling"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xl font-extrabold text-slate-800">Mudah</h3>
+                                <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">Dasar</span>
+                            </div>
+                            <p class="text-sm text-slate-600 mt-2">
+                                Melanjutkan barisan sederhana, pola bilangan genap/ganjil, persegi, dan beda tetap positif.
+                            </p>
+                        </div>
+                        <button onclick="startQuiz('easy')" class="mt-6 w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <span>Mulai Level Mudah</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Sedang -->
+                    <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-nova-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-nova-100 text-nova-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-fire"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xl font-extrabold text-slate-800">Sedang</h3>
+                                <span class="text-xs font-bold bg-nova-50 text-nova-700 px-2.5 py-1 rounded-full">Menengah</span>
+                            </div>
+                            <p class="text-sm text-slate-600 mt-2">
+                                Menentukan suku ke-n menggunakan rumus aritmetika, geometri, pola segitiga, dan Fibonacci.
+                            </p>
+                        </div>
+                        <button onclick="startQuiz('medium')" class="mt-6 w-full py-3 px-4 rounded-2xl bg-nova-600 hover:bg-nova-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <span>Mulai Level Sedang</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Sulit -->
+                    <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-violeta-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-violeta-100 text-violeta-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xl font-extrabold text-slate-800">Sulit</h3>
+                                <span class="text-xs font-bold bg-violeta-50 text-violeta-700 px-2.5 py-1 rounded-full">HOTS / Olimpiade</span>
+                            </div>
+                            <p class="text-sm text-slate-600 mt-2">
+                                Soal cerita kontekstual, barisan bertingkat dua, pola larik selang-seling, dan penalaran kritis.
+                            </p>
+                        </div>
+                        <button onclick="startQuiz('hard')" class="mt-6 w-full py-3 px-4 rounded-2xl bg-violeta-600 hover:bg-violeta-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <span>Mulai Level Sulit</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LAYAR 2: ARENA KUIS AKTIF -->
+            <div id="quiz-arena" class="hidden max-w-3xl mx-auto space-y-5">
+                
+                <!-- Header Status Kuis (Progress & Skor Langsung) -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="confirmQuitQuiz()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-600 flex items-center justify-center transition" title="Keluar Kuis">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="quiz-level-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-nova-100 text-nova-700">Level Mudah</span>
+                                <span id="quiz-progress-text" class="text-sm font-bold text-slate-700">Soal 1 dari 5</span>
+                            </div>
+                            <!-- Progress Bar -->
+                            <div class="w-36 sm:w-52 h-2 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+                                <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-nova-500 to-violeta-500 transition-all duration-300" style="width: 20%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skor Langsung -->
+                    <div class="flex items-center gap-3 bg-amber-50 border border-amber-200 px-4 py-2 rounded-2xl">
+                        <i class="fa-solid fa-star text-amber-500 text-lg"></i>
+                        <div>
+                            <div class="text-[10px] font-bold uppercase text-amber-700 leading-none">Skor Langsung</div>
+                            <div id="quiz-live-score" class="text-lg font-extrabold font-mono text-slate-800 leading-tight">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Pertanyaan -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                    <!-- Teks Soal -->
+                    <div class="space-y-3">
+                        <span class="inline-block text-xs font-bold text-nova-600 bg-nova-50 px-3 py-1 rounded-lg">
+                            Pertanyaan #<span id="q-number">1</span>
+                        </span>
+                        <h3 id="q-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                            <!-- Teks soal diisi JS -->
+                        </h3>
+                        <!-- Kotak Highlight Barisan jika ada -->
+                        <div id="q-sequence-box" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 font-mono text-center text-lg sm:text-xl font-bold text-nova-700 tracking-wider">
+                            <!-- Contoh: 3, 7, 11, 15, ... -->
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Tombol opsi A, B, C, D diisi JS -->
+                    </div>
+
+                    <!-- Kotak Umpan Balik & Pembahasan (Muncul setelah menjawab) -->
+                    <div id="q-feedback" class="hidden rounded-2xl p-5 border-2 animate-fade-up space-y-2">
+                        <div class="flex items-center gap-2.5 font-extrabold text-base" id="feedback-header">
+                            <!-- Status Benar / Salah -->
+                        </div>
+                        <p id="feedback-explanation" class="text-sm leading-relaxed text-slate-700">
+                            <!-- Pembahasan langkah demi langkah -->
+                        </p>
+                    </div>
+
+                    <!-- Tombol Lanjut -->
+                    <div class="flex justify-end pt-2">
+                        <button id="btn-next-question" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-nova-600 to-violeta-600 hover:from-nova-700 hover:to-violeta-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                            <span id="btn-next-text">Soal Berikutnya</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LAYAR 3: RINGKASAN HASIL AKHIR KUIS -->
+            <div id="quiz-summary" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
+                <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-md border border-slate-200 text-center space-y-6">
+                    
+                    <!-- Ikon Trofi / Bintang -->
+                    <div id="summary-trophy-icon" class="w-20 h-20 mx-auto rounded-3xl bg-amber-100 text-amber-500 flex items-center justify-center text-4xl shadow-inner animate-float">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+
+                    <div>
+                        <span id="summary-level-tag" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-nova-100 text-nova-700">Level Mudah</span>
+                        <h2 id="summary-title" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">Luar Biasa!</h2>
+                        <p id="summary-subtitle" class="text-sm text-slate-500 mt-1">Kamu telah menyelesaikan seluruh tantangan pola bilangan.</p>
+                    </div>
+
+                    <!-- Statistik Skor -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto">
+                        <div class="bg-nova-50 border border-nova-100 rounded-2xl p-4">
+                            <div class="text-xs font-bold text-nova-600 uppercase">Skor Akhir</div>
+                            <div id="summary-score" class="text-2xl sm:text-3xl font-extrabold font-mono text-nova-800 mt-1">100</div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
+                            <div class="text-xs font-bold text-emerald-600 uppercase">Benar</div>
+                            <div id="summary-correct" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-700 mt-1">5/5</div>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4">
+                            <div class="text-xs font-bold text-rose-600 uppercase">Salah</div>
+                            <div id="summary-wrong" class="text-2xl sm:text-3xl font-extrabold font-mono text-rose-700 mt-1">0/5</div>
+                        </div>
+                    </div>
+
+                    <!-- Rekapitulasi Jawaban -->
+                    <div class="text-left bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+                        <h4 class="font-bold text-sm text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-nova-600"></i> Ringkasan Per Soal
+                        </h4>
+                        <div id="summary-review-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                            <!-- Item review diisi JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi Akhir -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                        <button onclick="restartSameQuiz()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-nova-600 hover:bg-nova-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i> Coba Lagi Level Ini
+                        </button>
+                        <button onclick="backToLobby()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i> Pilih Level Lain
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- FOOTER SEDERHANA -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="font-semibold text-slate-700">
+                <span class="text-nova-600 font-extrabold">NUMEROVA</span> — Media Pembelajaran Matematika Interaktif SMP
+            </div>
+            <div>Belajar Pola Bilangan Lebih Visual, Seru, dan Mudah Dipahami.</div>
+        </div>
+    </footer>
+
+    <!-- =========================================================================
+         LOGIKA JAVASCRIPT INTERAKTIF
+         ========================================================================= -->
+    <script>
+        /* ---------------------------------------------------------------------
+           1. UTILITAS NOTIFIKASI TOAST (PENGGANTI ALERT)
+           --------------------------------------------------------------------- */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                info: 'bg-slate-800 text-white border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                warning: 'bg-amber-500 text-slate-900 border-amber-400'
+            };
+
+            const icons = {
+                info: 'fa-circle-info',
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold animate-fade-up ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        /* ---------------------------------------------------------------------
+           2. NAVIGASI TAB UTAMA
+           --------------------------------------------------------------------- */
+        function switchTab(tabName) {
+            const btnLab = document.getElementById('btn-tab-lab');
+            const btnQuiz = document.getElementById('btn-tab-quiz');
+            const panelLab = document.getElementById('panel-lab');
+            const panelQuiz = document.getElementById('panel-quiz');
+
+            if (tabName === 'lab') {
+                btnLab.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 bg-white text-nova-700 shadow-md";
+                btnLab.setAttribute('aria-selected', 'true');
+                
+                btnQuiz.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 text-nova-100 hover:text-white hover:bg-white/10";
+                btnQuiz.setAttribute('aria-selected', 'false');
+
+                panelLab.classList.add('active');
+                panelQuiz.classList.remove('active');
+            } else {
+                btnQuiz.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 bg-white text-nova-700 shadow-md";
+                btnQuiz.setAttribute('aria-selected', 'true');
+
+                btnLab.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 text-nova-100 hover:text-white hover:bg-white/10";
+                btnLab.setAttribute('aria-selected', 'false');
+
+                panelQuiz.classList.add('active');
+                panelLab.classList.remove('active');
+            }
+        }
+
+        /* ---------------------------------------------------------------------
+           3. STATE & LOGIKA LABORATORIUM POLA
+           --------------------------------------------------------------------- */
+        const labState = {
+            pattern: 'arithmetic', // arithmetic, geometric, square, triangle, fibonacci
+            a: 2,
+            b: 3,
+            r: 2,
+            f2: 1,
+            displayTerms: 5,
+            targetN: 7,
+            highlightedTerm: null
+        };
+
+        const patternMetadata = {
+            arithmetic: {
+                category: 'Barisan Linear',
+                description: 'Setiap suku berikutnya diperoleh dengan menambahkan bilangan tetap yang disebut beda (b).',
+                formula: 'Uₙ = a + (n - 1) × b'
+            },
+            geometric: {
+                category: 'Barisan Eksponensial',
+                description: 'Setiap suku berikutnya diperoleh dengan mengalikan suku sebelumnya dengan bilangan tetap rasio (r).',
+                formula: 'Uₙ = a × rⁿ⁻¹'
+            },
+            square: {
+                category: 'Pola Figuratif',
+                description: 'Bilangan yang dapat disusun membentuk bangun persegi sempurna dengan panjang sisi n.',
+                formula: 'Uₙ = n²'
+            },
+            triangle: {
+                category: 'Pola Figuratif',
+                description: 'Bilangan yang membentuk susunan segitiga sama sisi bertingkat (penjumlahan 1 + 2 + ... + n).',
+                formula: 'Uₙ = ½ × n × (n + 1)'
+            },
+            fibonacci: {
+                category: 'Barisan Rekursif',
+                description: 'Setiap suku setelah suku ke-2 merupakan hasil penjumlahan dari dua suku tepat di depannya.',
+                formula: 'Uₙ = Uₙ₋₁ + Uₙ₋₂'
+            }
+        };
+
+        // Memilih jenis pola dari tombol
+        function selectPattern(patternKey) {
+            labState.pattern = patternKey;
+            labState.highlightedTerm = null;
+
+            // Update styling tombol pola
+            document.querySelectorAll('.pattern-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-pattern') === patternKey;
+                if (isSelected) {
+                    btn.className = "pattern-btn active text-left p-3 rounded-2xl border-2 border-nova-600 bg-nova-50/70 transition-all shadow-sm";
+                    if (patternKey === 'fibonacci') btn.classList.add('col-span-2', 'sm:col-span-1', 'lg:col-span-2');
+                } else {
+                    btn.className = "pattern-btn text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-nova-300 bg-white transition-all";
+                    if (btn.getAttribute('data-pattern') === 'fibonacci') btn.classList.add('col-span-2', 'sm:col-span-1', 'lg:col-span-2');
+                }
+            });
+
+            // Atur visibilitas slider kontrol sesuai jenis pola
+            const ctrlA = document.getElementById('control-a');
+            const ctrlB = document.getElementById('control-b');
+            const ctrlR = document.getElementById('control-r');
+            const ctrlF2 = document.getElementById('control-f2');
+            const ctrlFigInfo = document.getElementById('control-figurate-info');
+            const figInfoText = document.getElementById('figurate-info-text');
+
+            ctrlA.classList.add('hidden');
+            ctrlB.classList.add('hidden');
+            ctrlR.classList.add('hidden');
+            ctrlF2.classList.add('hidden');
+            ctrlFigInfo.classList.add('hidden');
+
+            if (patternKey === 'arithmetic') {
+                ctrlA.classList.remove('hidden');
+                ctrlB.classList.remove('hidden');
+            } else if (patternKey === 'geometric') {
+                ctrlA.classList.remove('hidden');
+                ctrlR.classList.remove('hidden');
+                // Batasi suku awal agar tidak terlalu besar di visualisasi
+                if (parseInt(document.getElementById('input-a').value) > 6) {
+                    document.getElementById('input-a').value = 2;
+                }
+            } else if (patternKey === 'fibonacci') {
+                ctrlA.classList.remove('hidden');
+                ctrlF2.classList.remove('hidden');
+                if (parseInt(document.getElementById('input-a').value) > 8) {
+                    document.getElementById('input-a').value = 1;
+                }
+            } else if (patternKey === 'square') {
+                ctrlFigInfo.classList.remove('hidden');
+                figInfoText.textContent = "Pola Persegi bersifat baku: U₁ = 1×1 = 1, U₂ = 2×2 = 4, U₃ = 3×3 = 9, dst.";
+            } else if (patternKey === 'triangle') {
+                ctrlFigInfo.classList.remove('hidden');
+                figInfoText.textContent = "Pola Segitiga bersifat baku: U₁ = 1, U₂ = 1+2 = 3, U₃ = 1+2+3 = 6, dst.";
+            }
+
+            updateLab();
+        }
+
+        // Reset parameter laboratorium ke awal
+        function resetLab() {
+            document.getElementById('input-a').value = 2;
+            document.getElementById('input-b').value = 3;
+            document.getElementById('input-r').value = 2;
+            document.getElementById('input-f2').value = 1;
+            document.getElementById('select-display-terms').value = "5";
+            document.getElementById('input-target-n').value = 7;
+            selectPattern('arithmetic');
+            showToast('Parameter Laboratorium dikembalikan ke awal.', 'info');
+        }
+
+        // Menghitung nilai suku ke-n berdasarkan pola aktif
+        function getTermValue(n) {
+            const { pattern, a, b, r, f2 } = labState;
+            if (pattern === 'arithmetic') {
+                return a + (n - 1) * b;
+            } else if (pattern === 'geometric') {
+                return a * Math.pow(r, n - 1);
+            } else if (pattern === 'square') {
+                return n * n;
+            } else if (pattern === 'triangle') {
+                return (n * (n + 1)) / 2;
+            } else if (pattern === 'fibonacci') {
+                if (n === 1) return a;
+                if (n === 2) return f2;
+                let prev2 = a, prev1 = f2, curr = 0;
+                for (let i = 3; i <= n; i++) {
+                    curr = prev1 + prev2;
+                    prev2 = prev1;
+                    prev1 = curr;
+                }
+                return curr;
+            }
+            return 0;
+        }
+
+        // Memperbarui seluruh tampilan Laboratorium Pola
+        function updateLab() {
+            labState.a = parseInt(document.getElementById('input-a').value) || 1;
+            labState.b = parseInt(document.getElementById('input-b').value) || 0;
+            labState.r = parseInt(document.getElementById('input-r').value) || 2;
+            labState.f2 = parseInt(document.getElementById('input-f2').value) || 1;
+            labState.displayTerms = parseInt(document.getElementById('select-display-terms').value) || 5;
+
+            // Update label angka slider
+            document.getElementById('val-a').textContent = labState.a;
+            document.getElementById('val-b').textContent = labState.b >= 0 ? `+${labState.b}` : labState.b;
+            document.getElementById('val-r').textContent = `×${labState.r}`;
+            document.getElementById('val-f2').textContent = labState.f2;
+
+            // Update metadata teks
+            const meta = patternMetadata[labState.pattern];
+            document.getElementById('badge-pattern-category').textContent = meta.category;
+            document.getElementById('pattern-description').textContent = meta.description;
+            document.getElementById('formula-display').textContent = meta.formula;
+
+            renderSequenceStrip();
+            renderVisualStage();
+            updateTargetN();
+        }
+
+        // Render barisan bilangan horizontal (U1, U2, U3, ...)
+        function renderSequenceStrip() {
+            const strip = document.getElementById('sequence-strip');
+            strip.innerHTML = '';
+
+            const count = Math.max(labState.displayTerms, 6);
+            for (let i = 1; i <= count; i++) {
+                const val = getTermValue(i);
+                const isHighlighted = labState.highlightedTerm === i;
+
+                const chip = document.createElement('button');
+                chip.onclick = () => toggleHighlightTerm(i);
+                chip.className = `px-3.5 py-2 rounded-xl border transition-all flex flex-col items-center min-w-[62px] ${
+                    isHighlighted 
+                    ? 'bg-nova-600 text-white border-nova-700 shadow-md scale-105' 
+                    : 'bg-white text-slate-800 border-slate-200 hover:border-nova-400'
+                }`;
+                chip.innerHTML = `
+                    <span class="text-[10px] font-bold ${isHighlighted ? 'text-nova-200' : 'text-slate-400'}">U${toSubscript(i)}</span>
+                    <span class="font-mono font-extrabold text-sm sm:text-base">${val.toLocaleString('id-ID')}</span>
+                `;
+                strip.appendChild(chip);
+
+                if (i < count) {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'text-slate-300 text-xs font-bold';
+                    arrow.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+                    strip.appendChild(arrow);
+                }
+            }
+
+            const dots = document.createElement('span');
+            dots.className = 'text-slate-400 font-mono font-bold px-2';
+            dots.textContent = '...';
+            strip.appendChild(dots);
+        }
+
+        // Render visualisasi noktah/blok bangun di panggung utama
+        function renderVisualStage() {
+            const stage = document.getElementById('visual-stage');
+            stage.innerHTML = '';
+
+            const nTerms = labState.displayTerms;
+            const pattern = labState.pattern;
+
+            for (let n = 1; n <= nTerms; n++) {
+                const val = getTermValue(n);
+                const prevVal = n > 1 ? getTermValue(n - 1) : 0;
+                const isHighlighted = labState.highlightedTerm === n;
+
+                const colWrapper = document.createElement('div');
+                colWrapper.onclick = () => toggleHighlightTerm(n);
+                colWrapper.className = `cursor-pointer flex flex-col items-center justify-end p-3 rounded-2xl transition-all duration-200 min-w-[90px] sm:min-w-[105px] ${
+                    isHighlighted 
+                    ? 'bg-nova-100/90 ring-2 ring-nova-500 shadow-md -translate-y-1' 
+                    : 'bg-white/80 hover:bg-white border border-slate-200/80 shadow-sm'
+                }`;
+
+                // Wadah bentuk noktah
+                const shapeContainer = document.createElement('div');
+                shapeContainer.className = 'flex items-center justify-center mb-3 min-h-[145px] w-full';
+
+                // Batasi render maksimal 64 titik agar layar tetap rapi & ringan
+                const maxDots = 64;
+                const safeVal = Math.max(0, Math.min(val, maxDots));
+
+                if (val <= 0) {
+                    shapeContainer.innerHTML = `<span class="text-xs font-mono text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">Kosong (${val})</span>`;
+                } else if (pattern === 'square') {
+                    // Susunan Grid Persegi n x n
+                    const grid = document.createElement('div');
+                    grid.style.display = 'grid';
+                    grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+                    grid.className = 'gap-1.5';
+                    for (let i = 0; i < n * n; i++) {
+                        const row = Math.floor(i / n);
+                        const col = i % n;
+                        // Lapisan terluar (baris terakhir atau kolom terakhir) diberi warna aksen
+                        const isNewLayer = (n > 1) && (row === n - 1 || col === n - 1);
+                        const dot = document.createElement('span');
+                        dot.className = `w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-md animate-pop-in ${
+                            isNewLayer ? 'bg-amber-400 shadow-sm' : 'bg-nova-500'
+                        }`;
+                        grid.appendChild(dot);
+                    }
+                    shapeContainer.appendChild(grid);
+
+                } else if (pattern === 'triangle') {
+                    // Susunan Tangga Segitiga
+                    const triWrapper = document.createElement('div');
+                    triWrapper.className = 'flex flex-col items-center gap-1.5';
+                    for (let r = 1; r <= n; r++) {
+                        const rowDiv = document.createElement('div');
+                        rowDiv.className = 'flex items-center justify-center gap-1.5';
+                        const isNewRow = (n > 1) && (r === n);
+                        for (let c = 1; c <= r; c++) {
+                            const dot = document.createElement('span');
+                            dot.className = `w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full animate-pop-in ${
+                                isNewRow ? 'bg-amber-400 shadow-sm' : 'bg-nova-500'
+                            }`;
+                            rowDiv.appendChild(dot);
+                        }
+                        triWrapper.appendChild(rowDiv);
+                    }
+                    shapeContainer.appendChild(triWrapper);
+
+                } else {
+                    // Aritmetika, Geometri, Fibonacci: Susunan Blok Bertingkat
+                    const blockGrid = document.createElement('div');
+                    blockGrid.className = 'flex flex-wrap-reverse justify-center gap-1.5 max-w-[96px]';
+                    
+                    for (let i = 1; i <= safeVal; i++) {
+                        const isNewDot = (n > 1) && (i > prevVal);
+                        const dot = document.createElement('span');
+                        dot.className = `w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full animate-pop-in ${
+                            isNewDot ? 'bg-amber-400 shadow-sm' : 'bg-nova-500'
+                        }`;
+                        blockGrid.appendChild(dot);
+                    }
+
+                    if (val > maxDots) {
+                        const badgeOverflow = document.createElement('div');
+                        badgeOverflow.className = 'w-full text-center text-[10px] font-mono font-bold text-nova-700 bg-nova-100 rounded-md py-0.5 mt-1';
+                        badgeOverflow.textContent = `+${(val - maxDots).toLocaleString('id-ID')} lagi`;
+                        blockGrid.appendChild(badgeOverflow);
+                    }
+                    shapeContainer.appendChild(blockGrid);
+                }
+
+                // Label Suku & Nilai di bawah bentuk visual
+                const footerLabel = document.createElement('div');
+                footerLabel.className = 'text-center border-t border-slate-100 pt-2 w-full';
+                footerLabel.innerHTML = `
+                    <div class="text-xs font-bold text-slate-500">Suku ke-${n}</div>
+                    <div class="font-mono font-extrabold text-base text-nova-700">${val.toLocaleString('id-ID')}</div>
+                `;
+
+                colWrapper.appendChild(shapeContainer);
+                colWrapper.appendChild(footerLabel);
+                stage.appendChild(colWrapper);
+            }
+        }
+
+        function toggleHighlightTerm(n) {
+            labState.highlightedTerm = (labState.highlightedTerm === n) ? null : n;
+            document.getElementById('input-target-n').value = n;
+            renderSequenceStrip();
+            renderVisualStage();
+            updateTargetN();
+        }
+
+        function changeTargetN(delta) {
+            const input = document.getElementById('input-target-n');
+            let val = parseInt(input.value) || 1;
+            val = Math.max(1, Math.min(50, val + delta));
+            input.value = val;
+            updateTargetN();
+        }
+
+        // Menghitung dan menampilkan langkah penyelesaian Suku ke-n
+        function updateTargetN() {
+            const input = document.getElementById('input-target-n');
+            let n = parseInt(input.value);
+            if (isNaN(n) || n < 1) n = 1;
+            if (n > 50) {
+                n = 50;
+                input.value = 50;
+                showToast('Maksimal nilai n adalah 50 agar perhitungan tetap akurat.', 'warning');
+            }
+            labState.targetN = n;
+
+            const { pattern, a, b, r, f2 } = labState;
+            const result = getTermValue(n);
+            const subN = toSubscript(n);
+            const stepBox = document.getElementById('step-by-step-display');
+            const resultBadge = document.getElementById('target-result-badge');
+
+            let stepsHTML = '';
+
+            if (pattern === 'arithmetic') {
+                const bStr = b < 0 ? `(${b})` : b;
+                stepsHTML = `
+                    Diketahui: a = ${a}, b = ${b}, n = ${n}<br>
+                    U${subN} = ${a} + (${n} - 1) × ${bStr}<br>
+                    U${subN} = ${a} + (${n - 1} × ${bStr})<br>
+                    U${subN} = ${a} + (${(n - 1) * b}) = <strong>${result.toLocaleString('id-ID')}</strong>
+                `;
+            } else if (pattern === 'geometric') {
+                stepsHTML = `
+                    Diketahui: a = ${a}, r = ${r}, n = ${n}<br>
+                    U${subN} = ${a} × ${r}^(${n} - 1)<br>
+                    U${subN} = ${a} × ${r}^${n - 1}<br>
+                    U${subN} = ${a} × ${Math.pow(r, n - 1).toLocaleString('id-ID')} = <strong>${result.toLocaleString('id-ID')}</strong>
+                `;
+            } else if (pattern === 'square') {
+                stepsHTML = `
+                    Diketahui: Pola Persegi, n = ${n}<br>
+                    U${subN} = n²<br>
+                    U${subN} = ${n}² = ${n} × ${n} = <strong>${result.toLocaleString('id-ID')}</strong>
+                `;
+            } else if (pattern === 'triangle') {
+                stepsHTML = `
+                    Diketahui: Pola Segitiga, n = ${n}<br>
+                    U${subN} = ½ × ${n} × (${n} + 1)<br>
+                    U${subN} = ½ × ${n} × ${n + 1} = <strong>${result.toLocaleString('id-ID')}</strong>
+                `;
+            } else if (pattern === 'fibonacci') {
+                // Bangun deret hingga ke-n untuk diperlihatkan
+                let seq = [];
+                for (let i = 1; i <= Math.min(n, 8); i++) seq.push(getTermValue(i));
+                const seqText = n <= 8 ? seq.join(', ') : `${seq.join(', ')}, ..., ${result.toLocaleString('id-ID')}`;
+                stepsHTML = `
+                    Diketahui: U₁ = ${a}, U₂ = ${f2}<br>
+                    Aturan: Uₙ = Uₙ₋₁ + Uₙ₋₂<br>
+                    Deret: ${seqText}<br>
+                    Suku ke-${n} (U${subN}) = <strong>${result.toLocaleString('id-ID')}</strong>
+                `;
+            }
+
+            stepBox.innerHTML = stepsHTML;
+            resultBadge.textContent = `U${subN} = ${result.toLocaleString('id-ID')}`;
+        }
+
+        // Konversi angka biasa ke Unicode Subscript untuk tampilan U₁, U₂, dll
+        function toSubscript(num) {
+            const subDigits = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+            return String(num).split('').map(d => subDigits[parseInt(d)] || d).join('');
+        }
+
+        /* ---------------------------------------------------------------------
+           4. BANK SOAL & LOGIKA KUIS NUMEROVA
+           --------------------------------------------------------------------- */
+        const quizBank = {
+            easy: [
+                {
+                    question: "Perhatikan barisan bilangan berikut. Bilangan yang tepat untuk mengisi titik-titik adalah...",
+                    sequence: "4, 9, 14, 19, ..., 29",
+                    options: ["23", "24", "25", "26"],
+                    answerIndex: 1,
+                    explanation: "Barisan ini merupakan pola aritmetika dengan beda +5 (4+5=9, 9+5=14, 14+5=19). Maka suku berikutnya adalah 19 + 5 = 24."
+                },
+                {
+                    question: "Suku ke-6 dari pola bilangan persegi (1, 4, 9, 16, ...) adalah...",
+                    sequence: "1, 4, 9, 16, 25, ...",
+                    options: ["30", "32", "36", "49"],
+                    answerIndex: 2,
+                    explanation: "Rumus pola bilangan persegi adalah Uₙ = n². Untuk n = 6, maka U₆ = 6² = 6 × 6 = 36."
+                },
+                {
+                    question: "Tentukan dua bilangan berikutnya dari pola barisan geometri berikut:",
+                    sequence: "2, 6, 18, 54, ..., ...",
+                    options: ["108 dan 216", "162 dan 486", "72 dan 90", "162 dan 324"],
+                    answerIndex: 1,
+                    explanation: "Setiap suku dikalikan dengan rasio r = 3 (2×3=6, 6×3=18, 18×3=54). Maka berikutnya: 54 × 3 = 162, dan 162 × 3 = 486."
+                },
+                {
+                    question: "Perhatikan pola bilangan menurun berikut. Berapakah nilai suku ke-5?",
+                    sequence: "50, 44, 38, 32, ...",
+                    options: ["28", "26", "24", "22"],
+                    answerIndex: 1,
+                    explanation: "Barisan memiliki selisih tetap -6 di setiap langkahnya. Suku ke-5 adalah 32 - 6 = 26."
+                },
+                {
+                    question: "Banyaknya noktah pada pola segitiga ke-4 (1, 3, 6, ...) adalah...",
+                    sequence: "1, 3, 6, ...",
+                    options: ["8", "9", "10", "12"],
+                    answerIndex: 2,
+                    explanation: "Pola segitiga bertambah +2, +3, +4. Setelah 6, ditambah 4 menghasilkan 6 + 4 = 10."
+                }
+            ],
+            medium: [
+                {
+                    question: "Diketahui barisan aritmetika dengan suku pertama a = 5 dan beda b = 4. Berapakah nilai suku ke-12 (U₁₂)?",
+                    sequence: "5, 9, 13, 17, ...",
+                    options: ["45", "49", "53", "57"],
+                    answerIndex: 1,
+                    explanation: "Gunakan rumus Uₙ = a + (n - 1)b. Untuk n = 12: U₁₂ = 5 + (12 - 1) × 4 = 5 + (11 × 4) = 5 + 44 = 49."
+                },
+                {
+                    question: "Diketahui barisan bilangan Fibonacci: 2, 3, 5, 8, 13, ... Berapakah nilai suku ke-8?",
+                    sequence: "2, 3, 5, 8, 13, ...",
+                    options: ["21", "34", "55", "47"],
+                    answerIndex: 2,
+                    explanation: "Aturan Fibonacci adalah menjumlahkan 2 suku sebelumnya: U₆ = 8 + 13 = 21, U₇ = 13 + 21 = 34, dan U₈ = 21 + 34 = 55."
+                },
+                {
+                    question: "Sebuah bakteri membelah diri menjadi 2 setiap 15 menit. Jika mula-mula ada 3 bakteri, berapa banyak bakteri pada suku ke-5?",
+                    sequence: "3, 6, 12, 24, ...",
+                    options: ["36", "48", "64", "96"],
+                    answerIndex: 1,
+                    explanation: "Ini adalah barisan geometri dengan a = 3 dan r = 2. Suku ke-5: U₅ = 3 × 2⁵⁻¹ = 3 × 2⁴ = 3 × 16 = 48."
+                },
+                {
+                    question: "Rumus suku ke-n suatu barisan adalah Uₙ = 3n - 2. Selisih antara suku ke-10 dan suku ke-4 adalah...",
+                    sequence: "Uₙ = 3n - 2",
+                    options: ["12", "15", "18", "21"],
+                    answerIndex: 2,
+                    explanation: "U₁₀ = 3(10) - 2 = 28, sedangkan U₄ = 3(4) - 2 = 10. Selisihnya adalah 28 - 10 = 18."
+                },
+                {
+                    question: "Berapakah nilai suku ke-9 dari pola bilangan segitiga?",
+                    sequence: "1, 3, 6, 10, 15, ...",
+                    options: ["36", "45", "55", "66"],
+                    answerIndex: 1,
+                    explanation: "Rumus pola segitiga Uₙ = ½ × n × (n + 1). Untuk n = 9: U₉ = ½ × 9 × 10 = 45."
+                }
+            ],
+            hard: [
+                {
+                    question: "Dalam sebuah gedung pertunjukan, baris paling depan terdapat 15 kursi. Baris di belakangnya selalu bertambah 3 kursi lebih banyak. Berapa banyak kursi pada baris ke-15?",
+                    sequence: "15, 18, 21, 24, ...",
+                    options: ["54 kursi", "57 kursi", "60 kursi", "63 kursi"],
+                    answerIndex: 1,
+                    explanation: "Barisan aritmetika dengan a = 15, b = 3, dan n = 15. U₁₅ = 15 + (15 - 1) × 3 = 15 + (14 × 3) = 15 + 42 = 57 kursi."
+                },
+                {
+                    question: "Perhatikan pola barisan bertingkat dua berikut: 2, 5, 10, 17, 26, ... Berapakah nilai suku ke-8?",
+                    sequence: "2, 5, 10, 17, 26, ...",
+                    options: ["50", "65", "82", "101"],
+                    answerIndex: 1,
+                    explanation: "Perhatikan pola setiap suku: 1²+1=2, 2²+1=5, 3²+1=10, 4²+1=17. Jadi rumusnya Uₙ = n² + 1. Untuk n = 8: U₈ = 8² + 1 = 64 + 1 = 65."
+                },
+                {
+                    question: "Tentukan dua bilangan berikutnya dari pola larik selang-seling berikut:",
+                    sequence: "3, 100, 6, 95, 12, 90, 24, 85, ..., ...",
+                    options: ["48 dan 80", "36 dan 80", "48 dan 75", "30 dan 80"],
+                    answerIndex: 0,
+                    explanation: "Terdapat 2 pola berselang-seling: Suku ganjil dikali 2 (3, 6, 12, 24 → 48), dan suku genap dikurang 5 (100, 95, 90, 85 → 80)."
+                },
+                {
+                    question: "Diketahui barisan aritmetika dengan U₃ = 11 dan U₇ = 27. Berapakah nilai suku ke-10 (U₁₀)?",
+                    sequence: "..., ..., 11, ..., ..., ..., 27",
+                    options: ["35", "39", "43", "47"],
+                    answerIndex: 1,
+                    explanation: "Beda b = (U₇ - U₃) / (7 - 3) = (27 - 11) / 4 = 16 / 4 = 4. Maka U₁₀ = U₇ + 3b = 27 + 3(4) = 27 + 12 = 39."
+                },
+                {
+                    question: "Tiga bilangan membentuk barisan geometri dengan rasio positif. Jika suku pertama 4 dan suku ketiga 36, berapakah jumlah ketiga bilangan tersebut?",
+                    sequence: "4, U₂, 36",
+                    options: ["48", "52", "56", "60"],
+                    answerIndex: 1,
+                    explanation: "U₃ = a × r² → 36 = 4 × r² → r² = 9 → r = 3. Maka U₂ = 4 × 3 = 12. Jumlah ketiganya = 4 + 12 + 36 = 52."
+                }
+            ]
+        };
+
+        const quizState = {
+            level: 'easy',
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            answered: false,
+            history: [] // Menyimpan hasil per soal untuk ringkasan
+        };
+
+        const levelLabels = {
+            easy: { name: 'Level Mudah', badgeClass: 'bg-emerald-100 text-emerald-700' },
+            medium: { name: 'Level Sedang', badgeClass: 'bg-nova-100 text-nova-700' },
+            hard: { name: 'Level Sulit', badgeClass: 'bg-violeta-100 text-violeta-700' }
+        };
+
+        function startQuiz(level) {
+            quizState.level = level;
+            // Salin dan acak urutan soal sedikit agar segar
+            quizState.questions = [...quizBank[level]];
+            quizState.currentIndex = 0;
+            quizState.score = 0;
+            quizState.answered = false;
+            quizState.history = [];
+
+            document.getElementById('quiz-lobby').classList.add('hidden');
+            document.getElementById('quiz-summary').classList.add('hidden');
+            document.getElementById('quiz-arena').classList.remove('hidden');
+
+            const badge = document.getElementById('quiz-level-badge');
+            badge.textContent = levelLabels[level].name;
+            badge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${levelLabels[level].badgeClass}`;
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = quizState.questions[quizState.currentIndex];
+            const total = quizState.questions.length;
+            const currentNum = quizState.currentIndex + 1;
+
+            quizState.answered = false;
+
+            // Update Progress & Skor
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentNum} dari ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${(currentNum / total) * 100}%`;
+            document.getElementById('quiz-live-score').textContent = quizState.score;
+            document.getElementById('q-number').textContent = currentNum;
+            document.getElementById('q-text').textContent = q.question;
+
+            // Kotak barisan bilangan (opsional per soal)
+            const seqBox = document.getElementById('q-sequence-box');
+            if (q.sequence) {
+                seqBox.textContent = q.sequence;
+                seqBox.classList.remove('hidden');
+            } else {
+                seqBox.classList.add('hidden');
+            }
+
+            // Sembunyikan feedback & tombol lanjut
+            document.getElementById('q-feedback').classList.add('hidden');
+            document.getElementById('btn-next-question').classList.add('hidden');
+
+            // Render opsi jawaban A, B, C, D
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => submitQuizAnswer(idx);
+                btn.className = "quiz-opt-btn text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-nova-500 hover:bg-nova-50/50 transition-all flex items-center gap-3.5 group";
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-nova-600 group-hover:text-white text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-bold text-slate-800 text-sm sm:text-base">${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function submitQuizAnswer(selectedIndex) {
+            if (quizState.answered) return;
+            quizState.answered = true;
+
+            const q = quizState.questions[quizState.currentIndex];
+            const isCorrect = (selectedIndex === q.answerIndex);
+            const pointsPerQuestion = 20;
+
+            if (isCorrect) {
+                quizState.score += pointsPerQuestion;
+                document.getElementById('quiz-live-score').textContent = quizState.score;
+            }
+
+            // Simpan riwayat jawaban
+            quizState.history.push({
+                question: q.question,
+                userAnswer: q.options[selectedIndex],
+                correctAnswer: q.options[q.answerIndex],
+                isCorrect: isCorrect
+            });
+
+            // Warnai semua tombol opsi
+            const optButtons = document.querySelectorAll('.quiz-opt-btn');
+            optButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-nova-500', 'hover:bg-nova-50/50');
+                const letterSpan = btn.querySelector('span:first-child');
+
+                if (idx === q.answerIndex) {
+                    btn.className = "quiz-opt-btn text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-3.5";
+                    letterSpan.className = "w-9 h-9 rounded-xl bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
+                    letterSpan.innerHTML = '<i class="fa-solid fa-check"></i>';
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = "quiz-opt-btn text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-center gap-3.5";
+                    letterSpan.className = "w-9 h-9 rounded-xl bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
+                    letterSpan.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                } else {
+                    btn.className = "quiz-opt-btn text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/60 opacity-60 flex items-center gap-3.5";
+                }
+            });
+
+            // Tampilkan Kotak Pembahasan
+            const feedbackBox = document.getElementById('q-feedback');
+            const feedbackHeader = document.getElementById('feedback-header');
+            const feedbackExp = document.getElementById('feedback-explanation');
+
+            feedbackBox.classList.remove('hidden', 'border-emerald-300', 'bg-emerald-50/70', 'border-rose-300', 'bg-rose-50/70');
+            if (isCorrect) {
+                feedbackBox.classList.add('border-emerald-300', 'bg-emerald-50/70');
+                feedbackHeader.className = "flex items-center gap-2 font-extrabold text-emerald-700";
+                feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-check text-lg"></i> Tepat Sekali! (+${pointsPerQuestion} Poin)`;
+            } else {
+                feedbackBox.classList.add('border-rose-300', 'bg-rose-50/70');
+                feedbackHeader.className = "flex items-center gap-2 font-extrabold text-rose-700";
+                feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-xmark text-lg"></i> Kurang Tepat — Jawaban benar: ${q.options[q.answerIndex]}`;
+            }
+
+            feedbackExp.innerHTML = `<strong>Pembahasan:</strong> ${q.explanation}`;
+
+            // Tampilkan Tombol Lanjut / Lihat Hasil
+            const btnNext = document.getElementById('btn-next-question');
+            const btnNextText = document.getElementById('btn-next-text');
+            btnNext.classList.remove('hidden');
+            btnNextText.textContent = (quizState.currentIndex === quizState.questions.length - 1) ? 'Lihat Hasil Akhir' : 'Soal Berikutnya';
+        }
+
+        function nextQuestion() {
+            if (quizState.currentIndex < quizState.questions.length - 1) {
+                quizState.currentIndex++;
+                renderQuizQuestion();
+            } else {
+                showQuizSummary();
+            }
+        }
+
+        function showQuizSummary() {
+            document.getElementById('quiz-arena').classList.add('hidden');
+            document.getElementById('quiz-summary').classList.remove('hidden');
+
+            const total = quizState.questions.length;
+            const correctCount = quizState.history.filter(h => h.isCorrect).length;
+            const wrongCount = total - correctCount;
+
+            document.getElementById('summary-level-tag').textContent = levelLabels[quizState.level].name;
+            document.getElementById('summary-score').textContent = quizState.score;
+            document.getElementById('summary-correct').textContent = `${correctCount}/${total}`;
+            document.getElementById('summary-wrong').textContent = `${wrongCount}/${total}`;
+
+            // Pesan apresiasi sesuai skor
+            const titleEl = document.getElementById('summary-title');
+            const subEl = document.getElementById('summary-subtitle');
+            const iconEl = document.getElementById('summary-trophy-icon');
+
+            if (quizState.score === 100) {
+                titleEl.textContent = "Sempurna! Master Pola!";
+                subEl.textContent = "Semua soal berhasil kamu taklukkan tanpa kesalahan sedikit pun.";
+                iconEl.className = "w-20 h-20 mx-auto rounded-3xl bg-amber-100 text-amber-500 flex items-center justify-center text-4xl shadow-inner animate-float";
+            } else if (quizState.score >= 60) {
+                titleEl.textContent = "Kerja Bagus!";
+                subEl.textContent = "Pemahamanmu tentang pola bilangan sudah sangat baik. Terus berlatih!";
+                iconEl.className = "w-20 h-20 mx-auto rounded-3xl bg-nova-100 text-nova-600 flex items-center justify-center text-4xl shadow-inner animate-float";
+            } else {
+                titleEl.textContent = "Tetap Semangat!";
+                subEl.textContent = "Coba eksplorasi kembali rumus-rumus di Laboratorium Pola lalu ulangi kuis ini.";
+                iconEl.className = "w-20 h-20 mx-auto rounded-3xl bg-violeta-100 text-violeta-600 flex items-center justify-center text-4xl shadow-inner animate-float";
+            }
+
+            // Render list rekap per soal
+            const reviewList = document.getElementById('summary-review-list');
+            reviewList.innerHTML = '';
+
+            quizState.history.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-xl border text-xs sm:text-sm flex items-start justify-between gap-3 ${
+                    item.isCorrect ? 'bg-white border-emerald-200' : 'bg-white border-rose-200'
+                }`;
+                row.innerHTML = `
+                    <div class="space-y-0.5">
+                        <div class="font-bold text-slate-800">Soal ${idx + 1}: <span class="font-normal text-slate-600">${item.question}</span></div>
+                        <div class="text-xs">
+                            Jawabanmu: <strong class="${item.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${item.userAnswer}</strong>
+                            ${!item.isCorrect ? `<span class="text-slate-400 mx-1">•</span> Benar: <strong class="text-emerald-700">${item.correctAnswer}</strong>` : ''}
+                        </div>
+                    </div>
+                    <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center font-bold ${
+                        item.isCorrect ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'
+                    }">
+                        <i class="fa-solid ${item.isCorrect ? 'fa-check' : 'fa-xmark'}"></i>
+                    </span>
+                `;
+                reviewList.appendChild(row);
+            });
+        }
+
+        function restartSameQuiz() {
+            startQuiz(quizState.level);
+        }
+
+        function backToLobby() {
+            document.getElementById('quiz-arena').classList.add('hidden');
+            document.getElementById('quiz-summary').classList.add('hidden');
+            document.getElementById('quiz-lobby').classList.remove('hidden');
+        }
+
+        function confirmQuitQuiz() {
+            backToLobby();
+            showToast('Kembali ke pilihan tingkat kesulitan kuis.', 'info');
+        }
+
+        /* ---------------------------------------------------------------------
+           5. INISIALISASI SAAT HALAMAN DIMUAT
+           --------------------------------------------------------------------- */
+        window.addEventListener('DOMContentLoaded', () => {
+            selectPattern('arithmetic');
+        });
+    </script>
+</body>
+</html>
